@@ -95,6 +95,24 @@ class ProdutoServiceTest {
         assertThat(servico.categoriasParaSelecao()).containsExactly(entry(2, "Bebidas"), entry(1, "Lanches"));
     }
 
+    @Test
+    void deveDetalharProdutoDaView() {
+        ProdutoLinha linha = new ProdutoLinha(7, "item", "Lanches", new BigDecimal("10.00"), true,
+                new BigDecimal("4.00"), new BigDecimal("6.00"), new BigDecimal("60.0"), false, 2);
+        when(custos.buscar(7)).thenReturn(Optional.of(linha));
+
+        assertThat(servico.detalhe(7)).isEqualTo(linha);
+    }
+
+    @Test
+    void deveRecusarDetalheDeProdutoInexistente() {
+        when(custos.buscar(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servico.detalhe(99))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage(ProdutoService.MENSAGEM_NAO_ENCONTRADO);
+    }
+
     // ---------- formulario de edicao ----------
 
     @Test

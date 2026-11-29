@@ -105,6 +105,22 @@ class ProdutoIntegracaoTest {
     }
 
     @Test
+    void deveDetalharUmProdutoPelaViewERecusarOInexistente() {
+        String sufixo = sufixo();
+        Integer categoria = criarCategoria("cat-it" + sufixo);
+        Integer id = servico.cadastrar(form("prod-it" + sufixo, categoria, "10,00"));
+
+        ProdutoLinha linha = servico.detalhe(id);
+
+        assertThat(linha.id()).isEqualTo(id);
+        assertThat(linha.nome()).isEqualTo("prod-it" + sufixo);
+        assertThat(linha.categoria()).isEqualTo("cat-it" + sufixo);
+        assertThatThrownBy(() -> servico.detalhe(Integer.MAX_VALUE))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage(ProdutoService.MENSAGEM_NAO_ENCONTRADO);
+    }
+
+    @Test
     void deveSinalizarProdutoAbaixoDoCusto() {
         String sufixo = sufixo();
         Integer categoria = criarCategoria("cat-it" + sufixo);
