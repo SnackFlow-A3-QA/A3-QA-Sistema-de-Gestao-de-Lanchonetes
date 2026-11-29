@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Relatórios', 'Relatório de estoque', ~{::conteudo})}">
+<body>
+<section th:fragment="conteudo">
+    <div class="mb-4 flex justify-end">
+        <a th:replace="~{fragments/componentes :: linkBotao('/relatorios', 'Relatório de vendas', 'bar-chart-3', 'contorno')}"></a>
+    </div>
+
+    <!-- Reposicao sugerida -->
+    <div class="sf-cartao mb-6">
+        <div class="sf-cartao-cabecalho">
+            <h2 class="sf-cartao-titulo">Reposição sugerida</h2>
+            <p class="text-xs text-brand-muted">Ingredientes ativos com saldo menor que o mínimo. Sugestão: o suficiente para chegar a duas vezes o mínimo.</p>
+        </div>
+        <div th:if="${#lists.isEmpty(reposicao)}">
+            <div th:replace="~{fragments/componentes :: estadoVazio('check-circle-2', 'Nenhum ingrediente abaixo do mínimo', 'Todo o estoque ativo está em dia.')}"></div>
+        </div>
+        <div class="sf-tabela-rolagem" th:unless="${#lists.isEmpty(reposicao)}">
+            <table class="sf-tabela">
+                <thead>
+                <tr>
+                    <th scope="col">Ingrediente</th>
+                    <th scope="col">Saldo</th>
+                    <th scope="col">Mínimo</th>
+                    <th scope="col">Repor (sugestão)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reposicao}">
+                    <td class="font-semibold" th:text="${r.nome}">Ingrediente</td>
+                    <td><span th:text="${#numbers.formatDecimal(r.saldo, 1, 3)}">0,000</span> <span th:text="${r.unidade}">UN</span></td>
+                    <td><span th:text="${#numbers.formatDecimal(r.estoqueMinimo, 1, 3)}">0,000</span> <span th:text="${r.unidade}">UN</span></td>
+                    <td class="font-semibold"><span th:text="${#numbers.formatDecimal(r.sugestao, 1, 3)}">0,000</span> <span th:text="${r.unidade}">UN</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Periodo -->
+    <div class="sf-cartao mb-6">
+        <div class="sf-cartao-corpo">
+            <form th:action="@{/relatorios/estoque}" method="get" class="flex flex-wrap items-end gap-3">
+                <div class="sf-campo">
+                    <label class="sf-rotulo" for="inicio">Data inicial</label>
+                    <input class="sf-input" type="date" id="inicio" name="inicio" th:value="${inicio}">
+                </div>
+                <div class="sf-campo">
+                    <label class="sf-rotulo" for="fim">Data final</label>
+                    <input class="sf-input" type="date" id="fim" name="fim" th:value="${fim}">
+                </div>
+                <div class="sf-campo">
+                    <button type="submit" class="sf-btn sf-btn-primario" data-sem-carregamento>
+                        <i data-lucide="filter"></i><span>Filtrar período</span>
+                    </button>
+                </div>
+            </form>
+            <p class="sf-ajuda">Sem datas, o relatório mostra os últimos 30 dias. As duas datas entram no período.</p>
+            <th:block th:if="${erro != null}">
+                <div th:replace="~{fragments/componentes :: alerta('perigo', ${erro})}"></div>
+            </th:block>
+        </div>
+    </div>
+
+    <th:block th:if="${relatorio != null}">
+        <!-- Perdas -->
+        <div class="sf-cartao mb-6">
+            <div class="sf-cartao-cabecalho flex flex-wrap items-center justify-between gap-3">
+                <h2 class="sf-cartao-titulo">Perdas</h2>
+                <span>Valor perdido: <strong th:text="${#numbers.formatCurrency(relatorio.totalPerdas)}">R$ 0,00</strong></span>
+            </div>
+            <div th:if="${#lists.isEmpty(relatorio.perdas)}">
+                <div th:replace="~{fragments/componentes :: estadoVazio('inbox', 'Nenhuma perda no período', 'Nenhuma perda foi registrada entre as datas escolhidas.')}"></div>
+            </div>
+            <div class="sf-tabela-rolagem" th:unless="${#lists.isEmpty(relatorio.perdas)}">
+                <table class="sf-tabela">
+                    <thead>
+                    <tr>
+                        <th scope="col">Data e hora</th>
+                        <th scope="col">Ingrediente</th>
+                        <th scope="col">Quantidade</th>
+                        <th scope="col">Valor</th>
+                        <th scope="col">Justificativa</th>
+                        <th scope="col">Responsável</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${relatorio.perdas}">
+                        <td th:text="${#temporals.format(m.dataHora, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
+                        <td class="font-semibold" th:text="${m.ingrediente}">Ingrediente</td>
+                        <td><span th:text="${#numbers.formatDecimal(m.quantidade, 1, 3)}">0,000</span> <span th:text="${m.unidade}">UN</span></td>
+                        <td th:text="${#numbers.formatCurrency(m.custoUnitario != null ? m.quantidade * m.custoUnitario : 0)}">R$ 0,00</td>
+                        <td th:text="${m.justificativa}">Justificativa</td>
+                        <td th:text="${m.responsavel}">Responsável</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Ajustes -->
+        <div class="sf-cartao">
+            <div class="sf-cartao-cabecalho flex flex-wrap items-center justify-between gap-3">
+                <h2 class="sf-cartao-titulo">Ajustes</h2>
+                <span>Impacto líquido no estoque: <strong th:text="${#numbers.formatCurrency(relatorio.totalAjustes)}">R$ 0,00</strong></span>
+            </div>
+            <div th:if="${#lists.isEmpty(relatorio.ajustes)}">
+                <div th:replace="~{fragments/componentes :: estadoVazio('inbox', 'Nenhum ajuste no período', 'Nenhum ajuste foi registrado entre as datas escolhidas.')}"></div>
+            </div>
+            <div class="sf-tabela-rolagem" th:unless="${#lists.isEmpty(relatorio.ajustes)}">
+                <table class="sf-tabela">
+                    <thead>
+                    <tr>
+                        <th scope="col">Data e hora</th>
+                        <th scope="col">Ingrediente</th>
+                        <th scope="col">Sentido</th>
+                        <th scope="col">Quantidade</th>
+                        <th scope="col">Justificativa</th>
+                        <th scope="col">Responsável</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${relatorio.ajustes}">
+                        <td th:text="${#temporals.format(m.dataHora, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
+                        <td class="font-semibold" th:text="${m.ingrediente}">Ingrediente</td>
+                        <td><span th:replace="~{fragments/componentes :: badge(${m.tipo == 'ENTRADA' ? 'Entrada' : 'Saída'}, ${m.tipo == 'ENTRADA' ? 'sucesso' : 'info'}, null)}"></span></td>
+                        <td><span th:text="${#numbers.formatDecimal(m.quantidade, 1, 3)}">0,000</span> <span th:text="${m.unidade}">UN</span></td>
+                        <td th:text="${m.justificativa}">Justificativa</td>
+                        <td th:text="${m.responsavel}">Responsável</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</section>
+</body>
+</html>
