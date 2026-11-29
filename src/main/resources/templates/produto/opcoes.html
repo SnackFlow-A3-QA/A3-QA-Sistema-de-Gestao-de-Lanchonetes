@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Produtos', 'Opções do produto', ~{::conteudo})}">
+<body>
+<section th:fragment="conteudo">
+    <div th:replace="~{produto/fragmentos :: cabecalho(${produto}, 'opcoes')}"></div>
+
+    <div class="sf-cartao mb-4">
+        <div class="sf-cartao-cabecalho"><h2 class="sf-cartao-titulo">Opções cadastradas</h2></div>
+        <div class="sf-cartao-corpo" th:if="${#lists.isEmpty(opcoes)}">
+            <div th:replace="~{fragments/componentes :: estadoVazio('sliders-horizontal', 'Nenhuma opção cadastrada', 'Cadastre adicionais (ex.: bacon extra) ou remoções (ex.: sem cebola).')}"></div>
+        </div>
+        <div class="sf-tabela-rolagem" th:unless="${#lists.isEmpty(opcoes)}">
+            <table class="sf-tabela">
+                <thead>
+                <tr>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Opção</th>
+                    <th scope="col">Ingrediente</th>
+                    <th scope="col">Quantidade</th>
+                    <th scope="col">Preço adicional</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${opcoes}">
+                    <td>
+                        <th:block th:if="${o.tipo == 'ADICIONAL'}">
+                            <span th:replace="~{fragments/componentes :: badge('Adicional', 'info', 'plus-circle')}"></span>
+                        </th:block>
+                        <th:block th:unless="${o.tipo == 'ADICIONAL'}">
+                            <span th:replace="~{fragments/componentes :: badge('Remover', 'neutro', 'minus-circle')}"></span>
+                        </th:block>
+                    </td>
+                    <td class="font-semibold" th:text="${o.nome}">Opção</td>
+                    <td th:text="${o.ingrediente}">Ingrediente</td>
+                    <td>
+                        <th:block th:if="${o.quantidade == null}">—</th:block>
+                        <th:block th:unless="${o.quantidade == null}">
+                            <span th:text="${#numbers.formatDecimal(o.quantidade, 1, 'POINT', 3, 'COMMA')}">0,000</span>
+                        </th:block>
+                    </td>
+                    <td>
+                        <th:block th:if="${o.tipo == 'ADICIONAL'}">
+                            <span th:text="${'R$ ' + #numbers.formatDecimal(o.precoAdicional, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+                        </th:block>
+                        <th:block th:unless="${o.tipo == 'ADICIONAL'}">—</th:block>
+                    </td>
+                    <td>
+                        <th:block th:if="${o.ativo}">
+                            <span th:replace="~{fragments/componentes :: badge('Ativa', 'sucesso', 'check-circle-2')}"></span>
+                        </th:block>
+                        <th:block th:unless="${o.ativo}">
+                            <span th:replace="~{fragments/componentes :: badge('Inativa', 'neutro', 'circle-dashed')}"></span>
+                        </th:block>
+                    </td>
+                    <td>
+                        <form th:if="${o.ativo}"
+                              th:action="@{/produtos/{id}/opcoes/{op}/inativar(id=${produto.id}, op=${o.id})}" method="post">
+                            <button type="submit" class="sf-btn sf-btn-contorno sf-btn-compacto"
+                                    data-confirmar-titulo="Inativar opção?"
+                                    data-confirmar-mensagem="A opção deixa de ser oferecida, mas os pedidos antigos continuam intactos."
+                                    data-confirmar-rotulo="Inativar">Inativar</button>
+                        </form>
+                        <form th:unless="${o.ativo}"
+                              th:action="@{/produtos/{id}/opcoes/{op}/ativar(id=${produto.id}, op=${o.id})}" method="post">
+                            <button type="submit" class="sf-btn sf-btn-contorno sf-btn-compacto">Reativar</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="sf-cartao max-w-2xl">
+        <div class="sf-cartao-cabecalho"><h2 class="sf-cartao-titulo">Nova opção</h2></div>
+        <div class="sf-cartao-corpo">
+            <p class="mb-3 text-sm text-brand-muted">
+                Adicional exige quantidade e pode ter preço. Remover só vale para ingrediente da receita e não tem
+                quantidade nem preço.
+            </p>
+            <form th:action="@{/produtos/{id}/opcoes(id=${produto.id})}" th:object="${opcaoForm}" method="post">
+                <div th:replace="~{fragments/componentes :: campoSelect('Tipo', 'tipo', true, ${tipos}, 'Selecione')}"></div>
+                <div th:replace="~{fragments/componentes :: campoTexto('Nome da opção', 'nome', true, 'text', 'Ex.: Bacon extra')}"></div>
+                <div th:replace="~{fragments/componentes :: campoSelect('Ingrediente', 'idIngrediente', true, ${ingredientes}, 'Selecione')}"></div>
+                <div th:replace="~{fragments/componentes :: campoTexto('Quantidade (só adicional)', 'quantidade', false, 'text', 'Ex.: 30')}"></div>
+                <div th:replace="~{fragments/componentes :: campoTexto('Preço adicional em R$ (só adicional)', 'precoAdicional', false, 'text', 'Ex.: 4,50')}"></div>
+                <div class="flex justify-end pt-2">
+                    <button th:replace="~{fragments/componentes :: botao('Cadastrar opção', 'plus', 'primario')}"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

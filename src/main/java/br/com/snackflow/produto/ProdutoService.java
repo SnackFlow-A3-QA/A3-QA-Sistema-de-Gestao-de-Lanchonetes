@@ -53,6 +53,11 @@ class ProdutoService {
         return custos.listar();
     }
 
+    /** Um produto com custo e margem (cabecalho da ficha tecnica e das opcoes). */
+    ProdutoLinha detalhe(Integer id) {
+        return custos.buscar(id).orElseThrow(() -> new RegraNegocioException(MENSAGEM_NAO_ENCONTRADO));
+    }
+
     /** Categorias para o campo de selecao (id para nome), em ordem alfabetica. */
     Map<Integer, String> categoriasParaSelecao() {
         Map<Integer, String> opcoes = new LinkedHashMap<>();

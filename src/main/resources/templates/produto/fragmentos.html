@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Fragmento do módulo produto: cabeçalho com custo e margem, usado pela ficha técnica e pelas opções. -->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="cabecalho(p, aba)" class="sf-cartao mb-4">
+    <div class="sf-cartao-corpo flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-lg font-bold" th:text="${p.nome}">Produto</span>
+                <th:block th:if="${p.ativo}">
+                    <span th:replace="~{fragments/componentes :: badge('Ativo', 'sucesso', 'check-circle-2')}"></span>
+                </th:block>
+                <th:block th:unless="${p.ativo}">
+                    <span th:replace="~{fragments/componentes :: badge('Inativo', 'neutro', 'circle-dashed')}"></span>
+                </th:block>
+                <th:block th:if="${p.semReceita()}">
+                    <span th:replace="~{fragments/componentes :: badge('Sem receita: não vendável', 'aviso', 'alert-triangle')}"></span>
+                </th:block>
+                <th:block th:if="${p.abaixoDoCusto() and !p.semReceita()}">
+                    <span th:replace="~{fragments/componentes :: badge('Abaixo do custo', 'perigo', 'alert-triangle')}"></span>
+                </th:block>
+            </div>
+            <div class="text-sm text-brand-muted">
+                <span th:text="${p.categoria}">Categoria</span>
+                · Preço
+                <strong th:text="${'R$ ' + #numbers.formatDecimal(p.preco, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+                <th:block th:unless="${p.semReceita()}">
+                    · Custo
+                    <strong th:text="${'R$ ' + #numbers.formatDecimal(p.custo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+                    · Margem
+                    <strong th:text="${'R$ ' + #numbers.formatDecimal(p.margemValor, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+                    <th:block th:if="${p.margemPercentual != null}">
+                        (<span th:text="${#numbers.formatDecimal(p.margemPercentual, 1, 'POINT', 1, 'COMMA') + '%'}">0%</span>)
+                    </th:block>
+                </th:block>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a th:replace="~{fragments/componentes :: linkBotao('/produtos', 'Produtos', 'arrow-left', 'contorno')}"></a>
+            <a th:replace="~{fragments/componentes :: linkBotao(${'/produtos/' + p.id + '/ficha'}, 'Ficha técnica', 'list-checks', ${aba == 'ficha' ? 'primario' : 'contorno'})}"></a>
+            <a th:replace="~{fragments/componentes :: linkBotao(${'/produtos/' + p.id + '/opcoes'}, 'Opções', 'sliders-horizontal', ${aba == 'opcoes' ? 'primario' : 'contorno'})}"></a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

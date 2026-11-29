@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Produtos', 'Ficha técnica', ~{::conteudo})}">
+<body>
+<section th:fragment="conteudo">
+    <div th:replace="~{produto/fragmentos :: cabecalho(${produto}, 'ficha')}"></div>
+
+    <th:block th:if="${produto.semReceita()}">
+        <div class="mb-4">
+            <div th:replace="~{fragments/componentes :: alerta('aviso', 'Este produto ainda não tem receita e não pode ser vendido. Adicione pelo menos um ingrediente.')}"></div>
+        </div>
+    </th:block>
+
+    <div class="sf-cartao mb-4">
+        <div class="sf-cartao-cabecalho"><h2 class="sf-cartao-titulo">Receita (consumo por unidade vendida)</h2></div>
+        <div class="sf-cartao-corpo" th:if="${#lists.isEmpty(receita)}">
+            <div th:replace="~{fragments/componentes :: estadoVazio('chef-hat', 'Receita vazia', 'Adicione os ingredientes abaixo.')}"></div>
+        </div>
+        <div class="sf-tabela-rolagem" th:unless="${#lists.isEmpty(receita)}">
+            <table class="sf-tabela">
+                <thead>
+                <tr>
+                    <th scope="col">Ingrediente</th>
+                    <th scope="col">Quantidade</th>
+                    <th scope="col">Unidade</th>
+                    <th scope="col">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="i : ${receita}">
+                    <td>
+                        <span class="font-semibold" th:text="${i.nome}">Ingrediente</span>
+                        <th:block th:unless="${i.ingredienteAtivo}">
+                            <span th:replace="~{fragments/componentes :: badge('Ingrediente inativo', 'aviso', 'alert-triangle')}"></span>
+                        </th:block>
+                    </td>
+                    <td th:text="${#numbers.formatDecimal(i.quantidade, 1, 'POINT', 3, 'COMMA')}">0,000</td>
+                    <td th:text="${i.unidade}">UN</td>
+                    <td>
+                        <form th:action="@{/produtos/{id}/ficha/itens/{ing}/remover(id=${produto.id}, ing=${i.idIngrediente})}"
+                              method="post">
+                            <button type="submit" class="sf-btn sf-btn-contorno sf-btn-compacto"
+                                    data-confirmar-titulo="Remover ingrediente?"
+                                    data-confirmar-mensagem="O ingrediente sai da receita deste produto."
+                                    data-confirmar-rotulo="Remover">Remover</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="sf-cartao max-w-2xl">
+        <div class="sf-cartao-cabecalho"><h2 class="sf-cartao-titulo">Adicionar ou atualizar ingrediente</h2></div>
+        <div class="sf-cartao-corpo">
+            <p class="mb-3 text-sm text-brand-muted">
+                Só ingredientes ativos aparecem na lista. Se o ingrediente já está na receita, a quantidade é atualizada.
+            </p>
+            <form th:action="@{/produtos/{id}/ficha/itens(id=${produto.id})}" th:object="${fichaForm}" method="post">
+                <div th:replace="~{fragments/componentes :: campoSelect('Ingrediente', 'idIngrediente', true, ${ingredientes}, 'Selecione')}"></div>
+                <div th:replace="~{fragments/componentes :: campoTexto('Quantidade por unidade vendida', 'quantidade', true, 'text', 'Ex.: 150 ou 0,5')}"></div>
+                <div class="flex justify-end pt-2">
+                    <button th:replace="~{fragments/componentes :: botao('Salvar na receita', 'plus', 'primario')}"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>
