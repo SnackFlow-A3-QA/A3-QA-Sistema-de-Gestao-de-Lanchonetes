@@ -14,6 +14,14 @@ public record RelatorioVendas(LocalDate inicio, LocalDate fim, int pedidos, BigD
                               BigDecimal valorCancelados, List<VendaPorDia> porDia,
                               List<VendaPorForma> porForma, List<ProdutoVendido> ranking) {
 
+    public String inicioFormatado() {
+        return Datas.formatar(inicio);
+    }
+
+    public String fimFormatado() {
+        return Datas.formatar(fim);
+    }
+
     /** Nao ha nada a mostrar: nenhuma venda e nenhum cancelamento no periodo. */
     public boolean vazio() {
         return pedidos == 0 && cancelados == 0;

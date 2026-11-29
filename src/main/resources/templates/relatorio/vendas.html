@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Relatórios', 'Vendas e lucro por período', ~{::conteudo})}">
+<body>
+<section th:fragment="conteudo">
+
+    <div class="sf-cartao mb-4">
+        <div class="sf-cartao-corpo">
+            <form th:action="@{/relatorios}" method="get" class="flex flex-wrap items-end gap-4">
+                <div class="sf-campo !mb-0">
+                    <label class="sf-rotulo" for="inicio">Data inicial</label>
+                    <input class="sf-input" type="date" id="inicio" name="inicio" th:value="${inicio}">
+                </div>
+                <div class="sf-campo !mb-0">
+                    <label class="sf-rotulo" for="fim">Data final</label>
+                    <input class="sf-input" type="date" id="fim" name="fim" th:value="${fim}">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button th:replace="~{fragments/componentes :: botao('Filtrar', 'filter', 'primario')}"></button>
+                    <a th:replace="~{fragments/componentes :: linkBotao('/relatorios', 'Últimos 30 dias', 'calendar', 'contorno')}"></a>
+                </div>
+                <div class="ml-auto">
+                    <a th:replace="~{fragments/componentes :: linkBotao('/relatorios/estoque', 'Relatório de estoque', 'package', 'contorno')}"></a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <th:block th:if="${erro}">
+        <div class="mb-4">
+            <div th:replace="~{fragments/componentes :: alerta('perigo', ${erro})}"></div>
+        </div>
+    </th:block>
+
+    <th:block th:if="${relatorio != null}">
+        <p class="mb-4 text-sm text-brand-muted">
+            Período de <strong th:text="${relatorio.inicioFormatado()}">01/01/2026</strong>
+            a <strong th:text="${relatorio.fimFormatado()}">30/01/2026</strong>
+            (os dois dias incluídos). Contam como venda os pedidos em preparo, prontos e entregues.
+        </p>
+
+        <div class="sf-cartao" th:if="${relatorio.vazio()}">
+            <div th:replace="~{fragments/componentes :: estadoVazio('bar-chart-3', 'Nenhuma venda no período', 'Não há pedidos confirmados nem cancelados entre essas datas. Tente outro período.')}"></div>
+        </div>
+
+        <th:block th:unless="${relatorio.vazio()}">
+            <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="sf-cartao"><div class="sf-cartao-corpo">
+                    <div class="text-xs font-semibold text-brand-muted">Faturamento</div>
+                    <div class="mt-2 text-2xl font-bold"
+                         th:text="${'R$ ' + #numbers.formatDecimal(relatorio.faturamento, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</div>
+                    <div class="mt-1 text-xs text-brand-muted" th:text="${relatorio.pedidos + ' pedido(s) que contam como venda'}">0 pedido(s)</div>
+                </div></div>
+                <div class="sf-cartao"><div class="sf-cartao-corpo">
+                    <div class="text-xs font-semibold text-brand-muted">Custo dos ingredientes</div>
+                    <div class="mt-2 text-2xl font-bold"
+                         th:text="${'R$ ' + #numbers.formatDecimal(relatorio.custo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</div>
+                    <div class="mt-1 text-xs text-brand-muted">Baixa de estoque das vendas</div>
+                </div></div>
+                <div class="sf-cartao"><div class="sf-cartao-corpo">
+                    <div class="text-xs font-semibold text-brand-muted">Lucro</div>
+                    <div class="mt-2 text-2xl font-bold"
+                         th:text="${'R$ ' + #numbers.formatDecimal(relatorio.lucro, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</div>
+                    <div class="mt-1 text-xs text-brand-muted">
+                        <th:block th:if="${relatorio.lucro.signum() lt 0}">
+                            <span th:replace="~{fragments/componentes :: badge('Prejuízo no período', 'perigo', 'alert-triangle')}"></span>
+                        </th:block>
+                        <th:block th:unless="${relatorio.lucro.signum() lt 0}">Faturamento menos custo</th:block>
+                    </div>
+                </div></div>
+                <div class="sf-cartao"><div class="sf-cartao-corpo">
+                    <div class="text-xs font-semibold text-brand-muted">Ticket médio</div>
+                    <div class="mt-2 text-2xl font-bold"
+                         th:text="${'R$ ' + #numbers.formatDecimal(relatorio.ticketMedio, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</div>
+                    <div class="mt-1 text-xs text-brand-muted">Por pedido</div>
+                </div></div>
+            </div>
+
+            <div class="mb-4">
+                <div th:replace="~{fragments/componentes :: alerta('info', ${'Cancelados no período: ' + relatorio.cancelados + ' pedido(s), R$ ' + #numbers.formatDecimal(relatorio.valorCancelados, 1, 'POINT', 2, 'COMMA') + '. Ficam fora do faturamento, do custo e do ranking.'})}"></div>
+            </div>
+
+            <div class="sf-cartao mb-4">
+                <div class="sf-cartao-cabecalho"><h2 class="sf-cartao-titulo">Faturamento por dia</h2></div>
+                <div class="sf-tabela-rolagem">
+                    <table class="sf-tabela">
+                        <thead>
+                        <tr>
+                            <th scope="col">Dia</th>
+                            <th scope="col">Pedidos</th>
+                            <th scope="col">Faturamento</th>
+                            <th scope="col">Cancelados</th>
+                            <th scope="col">Valor cancelado</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${relatorio.porDia}">
+                            <td th:text="${d.diaFormatado()}">01/01/2026</td>
+                            <td th:text="${d.pedidos}">0</td>
+                            <td th:text="${'R$ ' + #numbers.formatDecimal(d.faturamento, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                            <td th:text="${d.cancelados}">0</td>
+                            <td th:text="${'R$ ' + #numbers.formatDecimal(d.valorCancelados, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div class="sf-cartao">
+                    <div class="sf-cartao-cabecalho"><h2 class="sf-cartao-titulo">Faturamento por forma de pagamento</h2></div>
+                    <div class="sf-cartao-corpo" th:if="${#lists.isEmpty(relatorio.porForma)}">
+                        <p class="text-sm text-brand-muted">Nenhuma venda no período.</p>
+                    </div>
+                    <div class="sf-tabela-rolagem" th:unless="${#lists.isEmpty(relatorio.porForma)}">
+                        <table class="sf-tabela">
+                            <thead>
+                            <tr>
+                                <th scope="col">Forma</th>
+                                <th scope="col">Pedidos</th>
+                                <th scope="col">Faturamento</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="f : ${relatorio.porForma}">
+                                <td th:text="${f.rotulo()}">PIX</td>
+                                <td th:text="${f.pedidos}">0</td>
+                                <td th:text="${'R$ ' + #numbers.formatDecimal(f.faturamento, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="sf-cartao">
+                    <div class="sf-cartao-cabecalho"><h2 class="sf-cartao-titulo">Produtos mais vendidos</h2></div>
+                    <div class="sf-cartao-corpo" th:if="${#lists.isEmpty(relatorio.ranking)}">
+                        <p class="text-sm text-brand-muted">Nenhuma venda no período.</p>
+                    </div>
+                    <div class="sf-tabela-rolagem" th:unless="${#lists.isEmpty(relatorio.ranking)}">
+                        <table class="sf-tabela">
+                            <thead>
+                            <tr>
+                                <th scope="col">Produto</th>
+                                <th scope="col">Unidades</th>
+                                <th scope="col">Valor</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${relatorio.ranking}">
+                                <td class="font-semibold" th:text="${p.nome}">Produto</td>
+                                <td th:text="${p.unidades}">0</td>
+                                <td th:text="${'R$ ' + #numbers.formatDecimal(p.valor, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+    </th:block>
+</section>
+</body>
+</html>
