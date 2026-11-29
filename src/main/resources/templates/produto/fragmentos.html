@@ -40,6 +40,7 @@
             <a th:replace="~{fragments/componentes :: linkBotao('/produtos', 'Produtos', 'arrow-left', 'contorno')}"></a>
             <a th:replace="~{fragments/componentes :: linkBotao(${'/produtos/' + p.id + '/ficha'}, 'Ficha técnica', 'list-checks', ${aba == 'ficha' ? 'primario' : 'contorno'})}"></a>
             <a th:replace="~{fragments/componentes :: linkBotao(${'/produtos/' + p.id + '/opcoes'}, 'Opções', 'sliders-horizontal', ${aba == 'opcoes' ? 'primario' : 'contorno'})}"></a>
+            <a th:replace="~{fragments/componentes :: linkBotao(${'/produtos/' + p.id + '/simulador'}, 'Simulador', 'calculator', ${aba == 'simulador' ? 'primario' : 'contorno'})}"></a>
         </div>
     </div>
 </div>

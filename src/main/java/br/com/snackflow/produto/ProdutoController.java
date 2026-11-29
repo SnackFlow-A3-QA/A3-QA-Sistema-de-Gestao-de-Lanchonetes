@@ -2,6 +2,7 @@ package br.com.snackflow.produto;
 
 import br.com.snackflow.common.RegraNegocioException;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.stereotype.Controller;
@@ -31,21 +32,26 @@ class ProdutoController {
     static final String OK_OPCAO_CRIADA = "Opção cadastrada.";
     static final String OK_OPCAO_INATIVADA = "Opção inativada.";
     static final String OK_OPCAO_REATIVADA = "Opção reativada.";
+    static final String OK_PRECO_APLICADO = "Preço atualizado para R$ ";
 
     private static final String TELA_LISTA = "produto/lista";
     private static final String TELA_FORM = "produto/form";
     private static final String TELA_FICHA = "produto/ficha";
     private static final String TELA_OPCOES = "produto/opcoes";
+    private static final String TELA_SIMULADOR = "produto/simulador";
     private static final String REDIRECT_LISTA = "redirect:/produtos";
     private static final String FORM_FICHA = "fichaForm";
     private static final String FORM_OPCAO = "opcaoForm";
+    private static final String FORM_SIMULADOR = "simuladorForm";
 
     private final ProdutoService servico;
     private final ProdutoFichaService fichaServico;
+    private final ProdutoSimuladorService simuladorServico;
 
-    ProdutoController(ProdutoService servico, ProdutoFichaService fichaServico) {
+    ProdutoController(ProdutoService servico, ProdutoFichaService fichaServico, ProdutoSimuladorService simuladorServico) {
         this.servico = servico;
         this.fichaServico = fichaServico;
+        this.simuladorServico = simuladorServico;
     }
 
     // ---------- lista e cadastro ----------
@@ -190,6 +196,38 @@ class ProdutoController {
         return alterarSituacaoDaOpcao(id, idOpcao, true, flash, OK_OPCAO_REATIVADA);
     }
 
+    // ---------- simulador de preco ----------
+
+    @GetMapping("/{id}/simulador")
+    String simulador(@PathVariable("id") Integer id, Model modelo) {
+        return telaSimulador(id, modelo);
+    }
+
+    @PostMapping("/{id}/simulador")
+    String simular(@PathVariable("id") Integer id, @Valid @ModelAttribute(FORM_SIMULADOR) SimuladorForm form,
+                   BindingResult erros, Model modelo) {
+        if (!erros.hasErrors()) {
+            try {
+                modelo.addAttribute("simulacao", simuladorServico.simular(id, form.getMargem()));
+            } catch (RegraNegocioException erro) {
+                modelo.addAttribute("erro", erro.getMessage());
+            }
+        }
+        return telaSimulador(id, modelo);
+    }
+
+    @PostMapping("/{id}/simulador/aplicar")
+    String aplicarPreco(@PathVariable("id") Integer id, @ModelAttribute(FORM_SIMULADOR) SimuladorForm form,
+                        RedirectAttributes flash) {
+        try {
+            BigDecimal novoPreco = simuladorServico.aplicar(id, form.getMargem());
+            flash.addFlashAttribute("ok", OK_PRECO_APLICADO + Numeros.formatar(novoPreco, 2) + ".");
+        } catch (RegraNegocioException erro) {
+            flash.addFlashAttribute("erro", erro.getMessage());
+        }
+        return "redirect:/produtos/" + id + "/simulador";
+    }
+
     // ---------- apoio ----------
 
     private String alterarSituacao(Integer id, boolean ativo, RedirectAttributes flash, String mensagemOk) {
@@ -232,6 +270,14 @@ class ProdutoController {
             modelo.addAttribute(FORM_OPCAO, new OpcaoForm());
         }
         return TELA_OPCOES;
+    }
+
+    private String telaSimulador(Integer id, Model modelo) {
+        modelo.addAttribute("produto", servico.detalhe(id));
+        if (!modelo.containsAttribute(FORM_SIMULADOR)) {
+            modelo.addAttribute(FORM_SIMULADOR, new SimuladorForm());
+        }
+        return TELA_SIMULADOR;
     }
 
     private void prepararFormulario(Model modelo, boolean edicao, String acao) {
