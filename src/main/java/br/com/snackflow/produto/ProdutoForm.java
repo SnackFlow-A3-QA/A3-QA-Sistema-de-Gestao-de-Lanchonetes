@@ -23,7 +23,7 @@ public class ProdutoForm {
     private Integer idCategoria;
 
     @NotBlank(message = "Informe o preço.")
-    @Pattern(regexp = "\\s*(-?\\d+([.,]\\d+)?)?\\s*", message = "Informe um preço válido, por exemplo 25,90.")
+    @Pattern(regexp = "\\s*(?:-?\\d+(?:[.,]\\d+)?\\s*)?", message = "Informe um preço válido, por exemplo 25,90.")
     private String preco;
 
     public String getNome() {

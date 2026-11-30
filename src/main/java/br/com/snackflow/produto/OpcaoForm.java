@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
  */
 public class OpcaoForm {
 
-    private static final String NUMERO_OPCIONAL = "\\s*(-?\\d+([.,]\\d+)?)?\\s*";
+    private static final String NUMERO_OPCIONAL = "\\s*(?:-?\\d+(?:[.,]\\d+)?\\s*)?";
 
     @NotBlank(message = "Selecione o tipo da opção.")
     private String tipo;
