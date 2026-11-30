@@ -11,7 +11,7 @@ public class FichaForm {
     private Integer idIngrediente;
 
     @NotBlank(message = "Informe a quantidade.")
-    @Pattern(regexp = "\\s*(-?\\d+([.,]\\d+)?)?\\s*", message = "Informe uma quantidade válida, por exemplo 150 ou 0,5.")
+    @Pattern(regexp = "\\s*(?:-?\\d+(?:[.,]\\d+)?\\s*)?", message = "Informe uma quantidade válida, por exemplo 150 ou 0,5.")
     private String quantidade;
 
     public Integer getIdIngrediente() {

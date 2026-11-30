@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Pattern;
 public class SimuladorForm {
 
     @NotBlank(message = "Informe a margem desejada.")
-    @Pattern(regexp = "\\s*(-?\\d+([.,]\\d+)?)?\\s*", message = "Informe uma margem válida, por exemplo 40 ou 35,5.")
+    @Pattern(regexp = "\\s*(?:-?\\d+(?:[.,]\\d+)?\\s*)?", message = "Informe uma margem válida, por exemplo 40 ou 35,5.")
     private String margem;
 
     public String getMargem() {

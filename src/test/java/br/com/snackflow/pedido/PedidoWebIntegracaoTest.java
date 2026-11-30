@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import br.com.snackflow.TestcontainersConfiguration;
 import br.com.snackflow.funcionario.Perfil;
 import br.com.snackflow.funcionario.UsuarioLogado;
+import com.jayway.jsonpath.JsonPath;
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
@@ -235,7 +236,7 @@ class PedidoWebIntegracaoTest {
                 .getResponse()
                 .getContentAsString();
 
-        Integer idCliente = Integer.valueOf(corpoCriado.replaceAll(".*\"id\":(\\d+).*", "$1"));
+        Integer idCliente = ((Number) JsonPath.read(corpoCriado, "$.id")).intValue();
         try {
             mvc.perform(get("/clientes/busca")
                             .param("q", sufixo)

@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS lanchonete;
 CREATE DATABASE lanchonete
   CHARACTER SET utf8mb4

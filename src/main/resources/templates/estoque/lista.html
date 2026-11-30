@@ -32,8 +32,8 @@
                 <tbody>
                 <tr th:each="i : ${ingredientes}">
                     <td class="font-semibold" th:text="${i.nome}">Ingrediente</td>
-                    <td><span th:text="${#numbers.formatDecimal(i.saldo, 1, 3)}">0,000</span> <span th:text="${i.unidade}">UN</span></td>
-                    <td><span th:text="${#numbers.formatDecimal(i.estoqueMinimo, 1, 3)}">0,000</span> <span th:text="${i.unidade}">UN</span></td>
+                    <td><span th:text="${#numbers.formatDecimal(i.saldo, 1, 2)}">0,00</span> <span th:text="${i.unidade}">UN</span></td>
+                    <td><span th:text="${#numbers.formatDecimal(i.estoqueMinimo, 1, 2)}">0,00</span> <span th:text="${i.unidade}">UN</span></td>
                     <td><span th:text="${#numbers.formatCurrency(i.custoAtual)}">R$ 0,00</span> / <span th:text="${i.unidade}">UN</span></td>
                     <td th:text="${#numbers.formatCurrency(i.valorEmEstoque)}">R$ 0,00</td>
                     <td>
@@ -106,7 +106,7 @@
                     <td class="font-semibold" th:text="${m.ingrediente}">Ingrediente</td>
                     <td><span th:replace="~{fragments/componentes :: badge(${m.tipo == 'ENTRADA' ? 'Entrada' : 'Saída'}, ${m.tipo == 'ENTRADA' ? 'sucesso' : 'info'}, null)}"></span></td>
                     <td th:text="${#strings.capitalize(#strings.toLowerCase(m.motivo))}">Compra</td>
-                    <td><span th:text="${#numbers.formatDecimal(m.quantidade, 1, 3)}">0,000</span> <span th:text="${m.unidade}">UN</span></td>
+                    <td><span th:text="${#numbers.formatDecimal(m.quantidade, 1, 2)}">0,00</span> <span th:text="${m.unidade}">UN</span></td>
                     <td th:text="${m.custoUnitario != null ? #numbers.formatDecimal(m.custoUnitario, 1, 4) : '—'}">0,0000</td>
                     <td th:text="${m.observacao != null ? m.observacao : (m.idPedido != null ? 'Pedido #' + m.idPedido : '—')}">—</td>
                     <td th:text="${m.responsavel}">Responsável</td>
