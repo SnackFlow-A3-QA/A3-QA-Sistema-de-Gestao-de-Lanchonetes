@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Produtos', 'Simulador de preço', ~{::conteudo})}">
+<body>
+<section th:fragment="conteudo">
+    <div th:replace="~{produto/fragmentos :: cabecalho(${produto}, 'simulador')}"></div>
+
+    <th:block th:if="${produto.semReceita()}">
+        <div class="sf-cartao max-w-2xl">
+            <div class="sf-cartao-corpo">
+                <div th:replace="~{fragments/componentes :: alerta('aviso', 'Este produto não tem receita. Monte a ficha técnica antes de simular o preço.')}"></div>
+            </div>
+        </div>
+    </th:block>
+
+    <th:block th:unless="${produto.semReceita()}">
+        <div class="sf-cartao mb-4 max-w-2xl">
+            <div class="sf-cartao-cabecalho"><h2 class="sf-cartao-titulo">Qual margem você quer?</h2></div>
+            <div class="sf-cartao-corpo">
+                <p class="mb-3 text-sm text-brand-muted">
+                    O simulador calcula o preço que dá a margem desejada sobre o custo da receita
+                    (preço = custo ÷ (1 − margem)). Simular não altera o preço do produto.
+                </p>
+                <form th:action="@{/produtos/{id}/simulador(id=${produto.id})}" th:object="${simuladorForm}" method="post">
+                    <div th:replace="~{fragments/componentes :: campoTexto('Margem desejada (%)', 'margem', true, 'text', 'Ex.: 40 (de 0 a 99,99)')}"></div>
+                    <div class="flex justify-end pt-2">
+                        <button th:replace="~{fragments/componentes :: botao('Calcular', 'calculator', 'primario')}"></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="sf-cartao max-w-2xl" th:if="${simulacao != null}">
+            <div class="sf-cartao-cabecalho"><h2 class="sf-cartao-titulo">Resultado da simulação</h2></div>
+            <div class="sf-cartao-corpo space-y-2">
+                <div>Custo da receita:
+                    <strong th:text="${'R$ ' + #numbers.formatDecimal(simulacao.custo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong></div>
+                <div>Preço atual:
+                    <strong th:text="${'R$ ' + #numbers.formatDecimal(simulacao.precoAtual, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong></div>
+                <div>Margem desejada:
+                    <strong th:text="${#numbers.formatDecimal(simulacao.margem, 1, 'POINT', 2, 'COMMA') + '%'}">0%</strong></div>
+                <div class="text-lg">Preço sugerido:
+                    <strong th:text="${'R$ ' + #numbers.formatDecimal(simulacao.precoSugerido, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong></div>
+                <div class="text-sm text-brand-muted">Diferença para o preço atual:
+                    <span th:text="${'R$ ' + #numbers.formatDecimal(simulacao.diferenca(), 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span></div>
+                <form th:action="@{/produtos/{id}/simulador/aplicar(id=${produto.id})}" method="post" class="pt-2">
+                    <input type="hidden" name="margem" th:value="${simulacao.margem}">
+                    <button type="submit" class="sf-btn sf-btn-primario"
+                            data-confirmar-titulo="Aplicar o preço sugerido?"
+                            data-confirmar-mensagem="O preço de venda do produto será alterado para o valor sugerido."
+                            data-confirmar-rotulo="Aplicar preço">Aplicar este preço</button>
+                </form>
+            </div>
+        </div>
+    </th:block>
+</section>
+</body>
+</html>
